@@ -1,0 +1,51 @@
+from setuptools import setup, find_packages
+
+setup(
+    name="geocontrast-vpr",
+    version="0.1.0",
+    description="Cross-View Visual Place Recognition with Geo-Aware Hard Negative Sampling",
+    author="Your Name",
+    author_email="you@example.com",
+    url="https://github.com/YOUR_USERNAME/geocontrast-vpr",
+    license="MIT",
+    packages=find_packages(where=".", include=["src*"]),
+    python_requires=">=3.9",
+    install_requires=[
+        "torch>=2.0.0",
+        "torchvision>=0.15.0",
+        "timm>=0.9.0",
+        "numpy>=1.24.0",
+        "pandas>=2.0.0",
+        "geopandas>=0.13.0",
+        "pyproj>=3.5.0",
+        "rtree>=1.0.0",
+        "scikit-learn>=1.3.0",
+        "scipy>=1.11.0",
+        "matplotlib>=3.7.0",
+        "Pillow>=10.0.0",
+        "tqdm>=4.65.0",
+        "pyyaml>=6.0",
+        "faiss-cpu>=1.7.4",
+        "umap-learn>=0.5.3",
+        "shapely>=2.0.0",
+    ],
+    extras_require={
+        "h3":  ["h3>=3.7.6"],
+        "dev": ["pytest>=7.4.0", "black", "isort", "mypy"],
+        "nb":  ["jupyter", "ipywidgets", "seaborn"],
+    },
+    entry_points={
+        "console_scripts": [
+            "geocontrast-train=scripts.train:main",
+            "geocontrast-eval=scripts.evaluate:main",
+            "geocontrast-coreset=scripts.build_coreset:main",
+            "geocontrast-benchmark=scripts.benchmark_spatial:main",
+        ],
+    },
+    classifiers=[
+        "Programming Language :: Python :: 3",
+        "License :: OSI Approved :: MIT License",
+        "Topic :: Scientific/Engineering :: Artificial Intelligence",
+        "Topic :: Scientific/Engineering :: GIS",
+    ],
+)

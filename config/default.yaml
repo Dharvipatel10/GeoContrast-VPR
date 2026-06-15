@@ -1,0 +1,78 @@
+# GeoContrast-VPR Default Configuration
+
+# ── Data ────────────────────────────────────────────────────────
+data:
+  root: "data/processed"
+  dataset: "university1652"          # university1652 | cvusa_mini
+  image_size: 224
+  num_workers: 4
+  pin_memory: true
+
+# ── Spatial Indexing ─────────────────────────────────────────────
+spatial:
+  index_type: "rtree"                # rtree | h3
+  h3_resolution: 9                   # H3 ring resolution (~174m cells)
+  crs_source: "EPSG:4326"            # WGS84 input
+  crs_target: "EPSG:32614"           # UTM Zone 14N (adjust per dataset)
+
+# ── Hard Negative Sampling ───────────────────────────────────────
+sampling:
+  min_geo_distance_m: 5000           # τ_dist: negatives must be ≥5 km apart
+  visual_similarity_threshold: 0.5   # δ_vis: minimum cosine similarity
+  num_hard_negatives: 8              # K hard negatives per anchor
+  num_random_negatives: 4            # additional random negatives
+  cache_negatives: true              # cache after first epoch
+  cache_refresh_interval: 3         # refresh every N epochs
+
+# ── Model ─────────────────────────────────────────────────────────
+model:
+  backbone: "vit_base_patch16_224"   # timm model name
+  pretrained: true
+  shared_weights: false              # separate encoders for street vs satellite
+  embedding_dim: 256
+  projection_hidden_dim: 512
+  projection_layers: 2
+  normalize_embeddings: true
+
+# ── Loss ──────────────────────────────────────────────────────────
+loss:
+  type: "geo_nce"                    # geo_nce | triplet | combined
+  temperature: 0.07                  # τ temperature
+  margin: 0.3                        # for triplet loss
+  lambda_triplet: 0.5                # weight if combined
+
+# ── Training ──────────────────────────────────────────────────────
+training:
+  epochs: 50
+  batch_size: 32
+  optimizer: "adamw"
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  lr_scheduler: "cosine"
+  warmup_epochs: 5
+  grad_clip: 1.0
+  seed: 42
+  log_interval: 10
+  val_interval: 1
+  checkpoint_dir: "outputs/checkpoints"
+  resume: null
+
+# ── Evaluation ────────────────────────────────────────────────────
+evaluation:
+  recall_at_k: [1, 5, 10, 20]
+  batch_size: 64
+  use_faiss: true
+
+# ── Coreset ───────────────────────────────────────────────────────
+coreset:
+  method: "facility_location"        # facility_location | kmeans | random
+  ratio: 0.10                        # keep 10% of data
+  output_dir: "outputs/coreset"
+  kmeans_n_init: 10
+
+# ── Logging ───────────────────────────────────────────────────────
+logging:
+  use_wandb: false
+  project: "geocontrast-vpr"
+  experiment_name: "baseline"
+  output_dir: "outputs"
